@@ -1,0 +1,4 @@
+{
+  "reserved": ["www","app","cms","meta","portal","ai","blog","docs","enjhine","link","shop","us","web","wiki","music","play","course","dev","pages","mail","api","admin","static","cdn","assets","status"],
+  "clients": {}
+}

@@ -1,0 +1,8 @@
+name = "enjhine-client-router"
+main = "client-router.js"
+compatibility_date = "2026-01-01"
+
+# Arahkan semua subdomain ke worker ini
+routes = [
+  { pattern = "*.enjhine.xyz/*", zone_name = "enjhine.xyz" }
+]

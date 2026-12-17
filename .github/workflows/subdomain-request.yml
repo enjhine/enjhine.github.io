@@ -1,1 +1,46 @@
-
+name: Proses request subdomain
+on:
+  issues:
+    types: [labeled]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  create:
+    if: github.event.label.name == 'subdomain-request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse issue
+        id: parse
+        env:
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          SUB=$(echo "$BODY" | sed -n '/Nama subdomain/,/^$/p' | sed -n '3p' | tr -d '[:space:]' | tr 'A-Z' 'a-z')
+          OWNER=$(echo "$BODY" | sed -n '/Nama pemilik/,/^$/p' | sed -n '3p' | sed 's/^ *//;s/ *$//')
+          EMAIL=$(echo "$BODY" | sed -n '/Email kontak/,/^$/p' | sed -n '3p' | tr -d '[:space:]')
+          echo "sub=$SUB" >> "$GITHUB_OUTPUT"
+          echo "owner=$OWNER" >> "$GITHUB_OUTPUT"
+          echo "email=$EMAIL" >> "$GITHUB_OUTPUT"
+      - name: Buat subdomain
+        run: |
+          ./scripts/add-client.sh "${{ steps.parse.outputs.sub }}" "${{ steps.parse.outputs.owner }}" "${{ steps.parse.outputs.email }}"
+      - name: Commit
+        run: |
+          git config user.name "enjhine-bot"
+          git config user.email "bot@enjhine.xyz"
+          git add clients clients.json
+          git commit -m "Tambah subdomain ${{ steps.parse.outputs.sub }}.enjhine.xyz" || echo "tidak ada perubahan"
+          git push
+      - name: Beri tahu client
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.createComment({
+              owner: context.repo.owner, repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: `Subdomain **${{ steps.parse.outputs.sub }}.enjhine.xyz** sudah aktif. Silakan cek dalam beberapa menit.`
+            });
+            await github.rest.issues.close({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number
+            });

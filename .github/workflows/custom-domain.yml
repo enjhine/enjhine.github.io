@@ -1,0 +1,29 @@
+name: Request subdomain enjhine.xyz
+description: Ajukan subdomain *.enjhine.xyz untuk website Anda
+title: "[Subdomain] "
+labels: ["subdomain-request"]
+body:
+  - type: input
+    id: subdomain
+    attributes:
+      label: Nama subdomain yang diinginkan
+      description: 3-30 karakter, huruf kecil, angka, tanda hubung. Contoh toko-budi
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Nama pemilik / bisnis
+    validations:
+      required: true
+  - type: input
+    id: email
+    attributes:
+      label: Email kontak
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Catatan
+      description: Jelaskan kebutuhan website Anda
